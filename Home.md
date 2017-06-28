@@ -5,9 +5,11 @@ This wiki describes the steps you need to take if you want to build an origin se
 ## NGINX Installation
 
 First thing is to update your system and install NGINX. This could be done using the following command: 
-```sudo apt update
+```
+sudo apt update
 sudo apt upgrade -y && sudo apt dist-upgrade -y && sudo apt autoremove -y
-sudo apt install nginx -y ```
+sudo apt install nginx -y 
+```
 
 ## NGINX configuration
 
