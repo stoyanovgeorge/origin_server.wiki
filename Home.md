@@ -13,11 +13,9 @@ sudo apt install nginx -y
 
 ## NGINX configuration
 
-After successful installation of NGINX you need to: 
-
 ### Confirm that the HTTP PUT method can be enabled on NGINX. 
 
-You should see in the version that NGINX is compiled with HTTP DAV support. You can use the following code to confirm that: <br />
+You should see in the version that NGINX is compiled with HTTP DAV support. You can use the following code to confirm that: <br /><br />
 `2>&1 nginx -V | grep with-http_dav_module`
 
 In case that this support is enabled it should show you all the options enabled in NGINX and color in red the http_dav_module. If the command doesn't return anything it means that the DAV support is not enabled. In this case you need to compile NGINX with DAV support, but this is not covered in this tutorial.
@@ -83,7 +81,7 @@ sudo apt update && sudo apt install ffmpeg libav-tools x264 x265
 You can see a full list of all available commands related with the HLS transcoding with the following command:  <br />
 `ffmpeg -h muxer=hls`
 
-So my code is the following:  <br />
+So my code is the following:  <br /><br />
 `ffmpeg -i input.mp4 -profile:v high -level 5.2 -s 1920x1080 -strict -2 -start_number 0 -hls_time 6 -hls_list_size 0 -f hls -method PUT http://192.168.178.100/vod/index.m3u8` <br />
 
 Description of the command:
