@@ -23,12 +23,16 @@ You should see in the version that NGINX is compiled with HTTP DAV support. You 
 In case that this support is enabled it should show you all the options enabled in NGINX and color in red the http_dav_module. If the command doesn't return anything it means that the DAV support is not enabled. In this case you need to compile NGINX with DAV support, but this is not covered in this tutorial.
 
 ### Create the target directory for the HLS chunks and manifest file upload and change its ownership:
-```sudo mkdir /var/www/html/vod
-sudo chown -R www-data:www-data /var/www/html/vod```
+```
+sudo mkdir /var/www/html/vod
+sudo chown -R www-data:www-data /var/www/html/vod
+```
 
 ### Set upload file limit of the files in the NGINX configuration larger than 1Mb
 Open the nginx.conf file with your preferred text editor:  <br />
+
 `sudo vi /etc/nginx/nginx.conf` <br />
+
 And add the following text: `client_max_body_size 50m;` within the http {} section, this will increase the limit of the upload files to 50Mb. 
 
 ### Enable the HTTP PUT method in NGINX configuration and enable an access list of the device/s with access to it. 
@@ -54,8 +58,10 @@ So the above example is enabling the PUT method in the /var/www/html/vod folder 
 
 Now you need to confirm that the NGINX configuration is consistent and restart the nginx service in order to apply the changes:
 
-```sudo nginx -t
-sudo service nginx restart```
+```
+sudo nginx -t
+sudo service nginx restart
+```
 
 ## FFMPEG installation and configuration
 
@@ -67,8 +73,10 @@ If the version is lower then 3.0 you need to re-install ffmpeg. You can do it us
 
 sudo apt purge fffmpeg -y && sudo apt autoremove -y
 Add the PPA repository containing the latest version of FFMPEG. At the time of writing of this wili it is 3.3.2.1.
-```sudo add-apt-repository ppa:jonathonf/ffmpeg-3
-sudo apt update && sudo apt install ffmpeg libav-tools x264 x265```
+```
+sudo add-apt-repository ppa:jonathonf/ffmpeg-3
+sudo apt update && sudo apt install ffmpeg libav-tools x264 x265
+```
 
 ## HLS transcoding with FFMPEG
 
