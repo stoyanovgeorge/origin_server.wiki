@@ -82,16 +82,22 @@ You can see a full list of all available commands related with the HLS transcodi
 `ffmpeg -h muxer=hls`
 
 So my code is the following:  <br /><br />
-`ffmpeg -i input.mp4 -profile:v high -level 5.2 -s 1920x1080 -strict -2 -start_number 0 -hls_time 6 -hls_list_size 0 -f hls -method PUT http://192.168.178.100/vod/index.m3u8` <br />
+`ffmpeg -i input.mp4 -c:v libx264 -x264opts "keyint=48:min-keyint=48:no-scenecut" -profile:v high -level 5.2 -s 1920x1080 -c:a aac -strict -2 -start_number 0 -hls_time 6 -hls_list_size 0 -hls_playlist_type vod -hls_base_url http://192.168.178.100/vod/ -f hls -method PUT http://192.168.178.100/vod/index.m3u8` <br />
 
 Description of the command:
 * -i input.mp4 - defines the input file
+* -c:v libx264 - sets the video encoding to H.264
+* -x264opts "keyint=48:min-keyint=48:no-scenecut" - defines the GoP size to 48 frames, which in my case is 2 seconds (24fps input file). The GoP size should be evenly dividable by the hls_time, otherwise your chunks will be with different duration. 
 * -profile:v high - defines the H.264 profile
 * -level 5.2 - defines the H.264 level
 * -s 1920x1080 - sets the resolution 
+* -c:a aac - defines the Audio encoding
 * -stric -2 - is needed because of the experimental support of AAC
 * -start_number 0 - defines the chunks starting number to be 0
 * -hls_time 6 - sets the HLS chunk duration
+* -hls_list_size 0 - by default this is set to 5, which means that only the last 5 chunks will be defined in the manifest file. Since this is not live streaming, I want all chunks to be defined there, that is why it has to be set to 0
+* -hls_playlist_type vod - adds #EXT-X-PLAYLIST-TYPE:VOD line in the manifest file
 * -f hls - sets the format of the output file
+* -hls_base_url http://192.168.178.100/vod/ - by default ffmpeg is defining relative path to the chunks, which means that if you download the manifest file to your PC it would not work. This parameter is appending the defined path here at the beginning and transforming the relative to absolute URL path
 * -method PUT - defines the method. Please note that PUT is the default method. Here you can change the method to POST, but in this case you need to handle the HTTP POST requests and write them to the server using some custom script. 
 * http://192.168.178.100/vod/index.m3u8 - sets the target directory. This will create index.m3u8 manifest file and index0.ts, index1.ts and so on TS chunk files. 
