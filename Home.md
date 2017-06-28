@@ -91,8 +91,8 @@ Description of the command:
 * -profile:v high - defines the H.264 profile
 * -level 5.2 - defines the H.264 level
 * -s 1920x1080 - sets the resolution 
-* -c:a aac - defines the Audio encoding
-* -stric -2 - is needed because of the experimental support of AAC
+* -c:a aac - sets the Audio encoding
+* -strict -2 - is needed because of the experimental support of AAC
 * -start_number 0 - defines the chunks starting number to be 0
 * -hls_time 6 - sets the HLS chunk duration
 * -hls_list_size 0 - by default this is set to 5, which means that only the last 5 chunks will be defined in the manifest file. Since this is not live streaming, I want all chunks to be defined there, that is why it has to be set to 0
@@ -101,3 +101,5 @@ Description of the command:
 * -hls_base_url http://192.168.178.100/vod/ - by default ffmpeg is defining relative path to the chunks, which means that if you download the manifest file to your PC it would not work. This parameter is appending the defined path here at the beginning and transforming the relative to absolute URL path
 * -method PUT - defines the method. Please note that PUT is the default method. Here you can change the method to POST, but in this case you need to handle the HTTP POST requests and write them to the server using some custom script. 
 * http://192.168.178.100/vod/index.m3u8 - sets the target directory. This will create index.m3u8 manifest file and index0.ts, index1.ts and so on TS chunk files. 
+
+P.S. Please note that the drawback of this method based on ffmpeg is that there is no way to create a true CBR (constant bitrate) output. In ffmpeg the output is always floating in rather wide margins, thus making it not very suitable for HLS transcoding in case of mobile devices connected to WiFi networks. The reason is that the mobile device will connect to the appropriate profile based on the available bitrate and the bitrate defined in the master manifest file. In this case the actual bitrate will vary and this could potentially cause additional buffering and deteriorate the overall user experience. 
