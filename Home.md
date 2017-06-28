@@ -46,13 +46,13 @@ location /vod {
 
                 dav_methods  PUT;
 
-                limit_except PUT {
+                limit_except GET HEAD {
                         allow 192.168.178.0/24;
                         deny  all;
                 }
         }
 ```
-So the above example is enabling the PUT method in the /var/www/html/vod folder only. The limit section is limiting the HTTP PUT access only to IPs from network 192.168.178.0/24 and deny HTTP PUT access of all other IPs. If you want to limit to only one IP you can use /32. For example: 192.168.178.101/32. 
+So the above example is enabling the PUT method in the /var/www/html/vod folder only. The limit section is limiting the HTTP PUT access only to IPs from network 192.168.178.0/24 and deny HTTP PUT access from all other IPs, the latter will have access only to GET and HEAD methods. If you want to limit to only one IP you can use /32. For example: 192.168.178.101/32. More information on the subject can be found [here](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts).
 
 Now you need to confirm that the NGINX configuration is consistent and restart the nginx service in order to apply the changes:
 
