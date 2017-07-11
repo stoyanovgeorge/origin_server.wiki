@@ -23,7 +23,8 @@ In case that this support is enabled it should show you all the options enabled 
 ### Create the target directory for the HLS chunks and manifest file upload and change its ownership:
 ```
 sudo mkdir /var/www/html/vod
-sudo chown -R www-data:www-data /var/www/html/vod
+sudo mkdir /var/www/html/live
+sudo chown -R www-data:www-data /var/www/html/vod /var/www/html/live
 ```
 
 ### Set upload file limit of the files in the NGINX configuration larger than 1Mb
@@ -33,9 +34,9 @@ Open the nginx.conf file with your preferred text editor:  <br />
 
 And add the following text: `client_max_body_size 50m;` within the http {} section, this will increase the limit of the upload files to 50Mb. 
 
-### Enable the HTTP PUT method in NGINX configuration and enable an access list of the device/s with access to it. 
+### Enable the HTTP PUT and DELETEmethod in NGINX configuration and enable an access list of the device/s with access to it. 
 
-By default NGINX should disable the PUT method, so you need to explicitly enable it. You can do it by adding the following section in the `/etc/nginx/sites-available/default`  <br />
+By default NGINX the PUT and DELETE methods are disabled, so you need to explicitly enable then. You can do it by adding the following section in the `/etc/nginx/sites-available/default`  <br />
 
 `sudo vi /etc/nginx/sites-available/default` <br />
 
@@ -45,20 +46,46 @@ Add the following section there:
 location /vod {
 
                 dav_methods  PUT;
-
+                create_full_put_path on;
                 limit_except GET HEAD {
                         allow 192.168.178.0/24;
                         deny  all;
                 }
         }
 ```
-So the above example is enabling the PUT method in the /var/www/html/vod folder only. The limit section is limiting the HTTP PUT access only to IPs from network 192.168.178.0/24 and deny HTTP PUT access from all other IPs, the latter will have access only to GET and HEAD methods. If you want to limit to only one IP you can use /32. For example: 192.168.178.101/32. More information on the subject can be found [here](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts).
+So the above example is enabling the PUT method in the /var/www/html/vod folder only. The `crete_full_put_path on;` option is allowing creation of directories in case they do not exist. The limit section is limiting the HTTP PUT access only to IPs from network 192.168.178.0/24 and deny HTTP PUT access from all other IPs, the latter will have access only to GET and HEAD methods. If you want to limit to only one IP you can use /32. For example: 192.168.178.101/32. More information on the subject can be found [here](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts).
+
+For the live section, I have added the DELETE method to the supported methods, this will allow the deletions of the chunks if this is requested by the remote server. This is very important in case of live streaming and prevent your disk to be overloaded with ts chunk files. The difference with the vod directory is that there the DELETE method is not allowed. The syntax is the following :
+
+```
+location /live {
+
+                dav_methods  PUT DELETE;
+                create_full_put_path on;
+                limit_except GET HEAD {
+                        allow 192.168.178.0/24;
+                        deny  all;
+                }
+        }
+```
 
 Now you need to confirm that the NGINX configuration is consistent and restart the nginx service in order to apply the changes:
 
 ```
 sudo nginx -t
 sudo service nginx restart
+```
+
+I am also adding a script which will delete automatically all files with .ts extension if they are older than 1 minute in the  /var/www/html/live/ directory. Open the crontab with your favorite text editor:
+
+```
+$ crontab -e
+```
+
+And add the following line: 
+```
+
+* * * * * sudo find /var/www/html/live/ -name "*.ts" -mmin +1 -exec rm -f {} \;
 ```
 
 ## FFMPEG installation and configuration
